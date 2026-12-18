@@ -178,4 +178,60 @@ public class PickleballGameTest {
         assertEquals(0, game.getTeamAScore());
         assertEquals(0, game.getTeamBScore());
     }
+
+    @Test
+    public void swapScores_swapsOnlyTeamPointsPreservesServerAndSupportsUndo() {
+        PickleballGame game = new PickleballGame();
+        game.onRallyWon(Team.TEAM_A); // 1-0-2
+        game.onRallyWon(Team.TEAM_A); // 2-0-2
+        game.onRallyWon(Team.TEAM_B); // Side out to B, 0-2-1
+        for (int i = 0; i < 5; i++) {
+            game.onRallyWon(Team.TEAM_B); // Team B scores 5 -> 5-2-1
+        }
+        assertEquals(2, game.getTeamAScore());
+        assertEquals(5, game.getTeamBScore());
+        assertEquals(Team.TEAM_B, game.getServingTeam());
+        assertEquals(1, game.getServerNumber());
+
+        RallyEvent event = game.swapScores();
+        assertEquals(RallyEvent.SCORES_SWAPPED, event);
+        assertEquals(5, game.getTeamAScore());
+        assertEquals(2, game.getTeamBScore());
+        assertEquals(Team.TEAM_B, game.getServingTeam());
+        assertEquals(1, game.getServerNumber());
+        assertEquals("2 - 5 - 1", game.getScoreCallDisplay());
+        assertEquals("Scores swapped. 2, 5, 1",
+                game.buildRefereeSpeech(event, "Team A", "Team B"));
+
+        // Undo restores pre-swap scores
+        assertEquals(RallyEvent.UNDO, game.undo());
+        assertEquals(2, game.getTeamAScore());
+        assertEquals(5, game.getTeamBScore());
+        assertEquals("5 - 2 - 1", game.getScoreCallDisplay());
+    }
+
+    @Test
+    public void swapScores_atZeroZero_doesNotPolluteMatchProgressOrAfterWin() {
+        PickleballGame game = new PickleballGame();
+        assertEquals(RallyEvent.SCORES_SWAPPED, game.swapScores());
+        assertFalse(game.hasMatchProgress());
+        assertTrue(game.setFirstServer(Team.TEAM_B));
+
+        // Play to win for Team B (11-0)
+        for (int i = 0; i < 11; i++) {
+            game.onRallyWon(Team.TEAM_B);
+        }
+        assertEquals(Team.TEAM_B, game.getWinner());
+        assertNull(game.swapScores());
+    }
+
+    @Test
+    public void isValidPin_acceptsOnly120810() {
+        assertTrue(PickleballGame.isValidPin("120810"));
+        assertFalse(PickleballGame.isValidPin("000000"));
+        assertFalse(PickleballGame.isValidPin("12081"));
+        assertFalse(PickleballGame.isValidPin("1208100"));
+        assertFalse(PickleballGame.isValidPin(""));
+        assertFalse(PickleballGame.isValidPin(null));
+    }
 }

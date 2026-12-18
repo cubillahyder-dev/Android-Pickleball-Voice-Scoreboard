@@ -14,6 +14,12 @@ public class PickleballGame {
 
     public static final int WINNING_SCORE = 11;
     public static final int MIN_LEAD = 2;
+    public static final int PIN_LENGTH = 6;
+    public static final String REQUIRED_PIN = "120810";
+
+    public static boolean isValidPin(String input) {
+        return REQUIRED_PIN.equals(input);
+    }
 
     public enum Team {
         TEAM_A,
@@ -25,6 +31,7 @@ public class PickleballGame {
         POINT_SCORED,
         SECOND_SERVER,
         SIDE_OUT,
+        SCORES_SWAPPED,
         GAME_WON,
         UNDO
     }
@@ -132,6 +139,23 @@ public class PickleballGame {
         return !history.isEmpty();
     }
 
+    /**
+     * Swaps only Team A and Team B scores, keeping names, colors, and serving side intact.
+     * Equal scores do not push a no-op snapshot so pre-match server selection remains enabled.
+     */
+    public RallyEvent swapScores() {
+        if (winner != null) {
+            return null;
+        }
+        if (teamAScore != teamBScore) {
+            history.push(new Snapshot(teamAScore, teamBScore, servingTeam, serverNumber, winner));
+            int temp = teamAScore;
+            teamAScore = teamBScore;
+            teamBScore = temp;
+        }
+        return RallyEvent.SCORES_SWAPPED;
+    }
+
     public boolean hasMatchProgress() {
         return !history.isEmpty();
     }
@@ -223,6 +247,8 @@ public class PickleballGame {
             base = "Second server. " + call;
         } else if (event == RallyEvent.SIDE_OUT) {
             base = "Side out! " + servingName + " serving. " + call;
+        } else if (event == RallyEvent.SCORES_SWAPPED) {
+            base = "Scores swapped. " + call;
         } else if (event == RallyEvent.UNDO) {
             base = "Score corrected. " + call;
         } else {

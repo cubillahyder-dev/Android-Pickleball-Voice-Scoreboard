@@ -140,6 +140,8 @@ public class ScoreAudioManager implements TextToSpeech.OnInitListener {
             soundPool.play(soundSecondServerId, 0.70f, 0.70f, 1, 0, 1.0f);
         } else if (event == RallyEvent.SIDE_OUT && soundSideOutId != 0) {
             soundPool.play(soundSideOutId, 0.80f, 0.80f, 1, 0, 1.0f);
+        } else if (event == RallyEvent.SCORES_SWAPPED && soundSideOutId != 0) {
+            soundPool.play(soundSideOutId, 0.72f, 0.72f, 1, 0, 1.15f);
         } else if (event == RallyEvent.GAME_WON && soundWinId != 0) {
             soundPool.play(soundWinId, 0.90f, 0.90f, 2, 0, 1.0f);
         } else if (event == RallyEvent.UNDO && soundSecondServerId != 0) {

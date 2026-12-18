@@ -32,45 +32,56 @@
             android:ellipsize="end"
             android:gravity="center_vertical"
             android:maxLines="1"
-            android:paddingStart="14dp"
+            android:paddingStart="12dp"
             android:paddingTop="8dp"
-            android:paddingEnd="14dp"
+            android:paddingEnd="12dp"
             android:paddingBottom="8dp"
             android:textColor="@color/optic_yellow"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             tools:text="Team A Serving · Server 2" />
 
         <ImageButton
+            android:id="@+id/btnSwitchTeams"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_top_pill"
+            android:contentDescription="@string/cd_switch_teams"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_swap_scores" />
+
+        <ImageButton
             android:id="@+id/btnUndo"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/bg_top_pill"
             android:contentDescription="@string/cd_undo"
-            android:padding="12dp"
+            android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_undo" />
 
         <ImageButton
             android:id="@+id/btnMute"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/bg_top_pill"
             android:contentDescription="@string/cd_mute"
-            android:padding="12dp"
+            android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_volume_on" />
 
         <ImageButton
             android:id="@+id/btnReset"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/bg_top_pill"
             android:contentDescription="@string/cd_reset"
-            android:padding="12dp"
+            android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_reset" />
     </LinearLayout>
@@ -731,5 +742,16 @@
             app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.cubilla.pickleballscoreboard.PinLockView
+        android:id="@+id/pinLockOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="32dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

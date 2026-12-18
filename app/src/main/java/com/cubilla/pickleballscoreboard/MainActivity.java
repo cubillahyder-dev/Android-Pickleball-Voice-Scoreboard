@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -50,8 +51,11 @@ public class MainActivity extends AppCompatActivity {
     private static final String PREF_TEAM_B_NAME = "team_b_name";
     private static final String PREF_TEAM_A_COLOR = "team_a_color";
     private static final String PREF_TEAM_B_COLOR = "team_b_color";
+    private static final String PREF_PIN_VERIFIED = "pin_verified";
+    private static final String PREF_SAVED_PIN = "saved_pin";
 
     private static final String KEY_GAME_STATE = "game_state";
+    private static final String KEY_PIN_BUFFER = "pin_buffer";
     private static final String KEY_TEAM_A_NAME = "team_a_name";
     private static final String KEY_TEAM_B_NAME = "team_b_name";
     private static final String KEY_TEAM_A_COLOR = "team_a_color";
@@ -87,8 +91,10 @@ public class MainActivity extends AppCompatActivity {
     private int teamBColor = DEFAULT_TEAM_B_COLOR;
     private boolean muted;
     private boolean initialSpoken;
+    private boolean pinVerified;
     private String lastEventLabel = "START";
     private ObjectAnimator gamePointPulseAnimator;
+    private OnBackPressedCallback pinBackCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,6 +111,7 @@ public class MainActivity extends AppCompatActivity {
         teamBName = prefs.getString(PREF_TEAM_B_NAME, getString(R.string.default_team_b));
         teamAColor = prefs.getInt(PREF_TEAM_A_COLOR, DEFAULT_TEAM_A_COLOR);
         teamBColor = prefs.getInt(PREF_TEAM_B_COLOR, DEFAULT_TEAM_B_COLOR);
+        pinVerified = prefs.getBoolean(PREF_PIN_VERIFIED, false);
 
         game = new PickleballGame();
 
@@ -119,21 +126,74 @@ public class MainActivity extends AppCompatActivity {
             teamBColor = savedInstanceState.getInt(KEY_TEAM_B_COLOR, teamBColor);
             muted = savedInstanceState.getBoolean(KEY_MUTED, false);
             lastEventLabel = savedInstanceState.getString(KEY_LAST_EVENT_LABEL, "START");
-            initialSpoken = savedInstanceState.getBoolean(KEY_INITIAL_SPOKEN, true);
+            initialSpoken = savedInstanceState.getBoolean(KEY_INITIAL_SPOKEN, pinVerified);
         }
 
         binding.effectsOverlay.setTeamColors(teamAColor, teamBColor);
 
         String initialSpeech = null;
-        if (!initialSpoken && !muted) {
+        if (pinVerified && !initialSpoken && !muted) {
             initialSpeech = game.buildRefereeSpeech(RallyEvent.NEW_GAME, teamAName, teamBName);
             initialSpoken = true;
         }
         audioManager = new ScoreAudioManager(this, muted, initialSpeech);
 
+        setupPinGate(savedInstanceState);
         setupAccessibilityRoles();
         setupListeners();
         renderState(false, null, null);
+    }
+
+    private void setupPinGate(Bundle savedInstanceState) {
+        pinBackCallback = new OnBackPressedCallback(!pinVerified) {
+            @Override
+            public void handleOnBackPressed() {
+                finish();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, pinBackCallback);
+
+        if (pinVerified) {
+            binding.pinLockOverlay.setVisibility(View.GONE);
+            return;
+        }
+
+        binding.pinLockOverlay.setVisibility(View.VISIBLE);
+        if (savedInstanceState != null) {
+            binding.pinLockOverlay.setEnteredPin(savedInstanceState.getString(KEY_PIN_BUFFER, ""));
+        }
+        binding.pinLockOverlay.setOnPinVerifiedListener(this::onPinUnlocked);
+    }
+
+    private void onPinUnlocked() {
+        pinVerified = true;
+        if (pinBackCallback != null) {
+            pinBackCallback.setEnabled(false);
+        }
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putBoolean(PREF_PIN_VERIFIED, true)
+                .putString(PREF_SAVED_PIN, PickleballGame.REQUIRED_PIN)
+                .apply();
+
+        binding.pinLockOverlay.animate()
+                .alpha(0f)
+                .scaleX(1.04f)
+                .scaleY(1.04f)
+                .setDuration(220L)
+                .withEndAction(() -> {
+                    binding.pinLockOverlay.setVisibility(View.GONE);
+                    binding.pinLockOverlay.setAlpha(1f);
+                    binding.pinLockOverlay.setScaleX(1f);
+                    binding.pinLockOverlay.setScaleY(1f);
+                })
+                .start();
+
+        if (!initialSpoken && !muted) {
+            initialSpoken = true;
+            audioManager.announceEvent(RallyEvent.NEW_GAME,
+                    game.buildRefereeSpeech(RallyEvent.NEW_GAME, teamAName, teamBName));
+        }
     }
 
     private void applyWindowInsets() {
@@ -186,6 +246,7 @@ public class MainActivity extends AppCompatActivity {
             audioManager.speakImmediate(repeatSpeech);
         });
 
+        binding.btnSwitchTeams.setOnClickListener(v -> handleSwitchTeams());
         binding.btnUndo.setOnClickListener(v -> handleUndo());
         binding.btnMute.setOnClickListener(v -> toggleMute());
         binding.btnReset.setOnClickListener(v -> showNewGameServerDialog());
@@ -239,6 +300,24 @@ public class MainActivity extends AppCompatActivity {
         renderState(true, RallyEvent.SIDE_OUT, previousServer);
         audioManager.announceEvent(RallyEvent.NEW_GAME,
                 game.buildRefereeSpeech(RallyEvent.NEW_GAME, teamAName, teamBName));
+    }
+
+    private void handleSwitchTeams() {
+        if (game.getWinner() != null) {
+            return;
+        }
+        RallyEvent event = game.swapScores();
+        if (event == null) {
+            return;
+        }
+        binding.btnSwitchTeams.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        binding.btnSwitchTeams.animate().rotationBy(180f).setDuration(280L).start();
+        animateScoreCallPop();
+
+        lastEventLabel = labelForEvent(event);
+        renderState(true, RallyEvent.SCORES_SWAPPED, null);
+        audioManager.announceEvent(RallyEvent.SCORES_SWAPPED,
+                game.buildRefereeSpeech(RallyEvent.SCORES_SWAPPED, teamAName, teamBName));
     }
 
     private void handleUndo() {
@@ -547,6 +626,10 @@ public class MainActivity extends AppCompatActivity {
                         + (!teamAServing ? ", serving, server " + game.getServerNumber() : "")
                         + ". Tap if " + teamBName + " won the rally.");
 
+        boolean matchActive = (game.getWinner() == null);
+        binding.btnSwitchTeams.setEnabled(matchActive);
+        binding.btnSwitchTeams.setAlpha(matchActive ? 1.0f : 0.38f);
+
         binding.btnUndo.setEnabled(game.canUndo());
         binding.btnUndo.setAlpha(game.canUndo() ? 1.0f : 0.38f);
         updateMuteButtonUi();
@@ -562,6 +645,11 @@ public class MainActivity extends AppCompatActivity {
                 View fromCard = (previousServer == Team.TEAM_A) ? binding.cardTeamA : binding.cardTeamB;
                 View toCard = (game.getServingTeam() == Team.TEAM_A) ? binding.cardTeamA : binding.cardTeamB;
                 triggerSideOutFlight(fromCard, toCard);
+            } else if (event == RallyEvent.SCORES_SWAPPED) {
+                animateScorePop(binding.tvTeamAScore);
+                animateScorePop(binding.tvTeamBScore);
+                triggerPointBurstOnView(binding.tvTeamAScore);
+                triggerPointBurstOnView(binding.tvTeamBScore);
             }
         }
     }
@@ -748,6 +836,8 @@ public class MainActivity extends AppCompatActivity {
             return "2ND SERVER";
         } else if (event == RallyEvent.SIDE_OUT) {
             return "SIDE OUT";
+        } else if (event == RallyEvent.SCORES_SWAPPED) {
+            return "SWAPPED";
         } else if (event == RallyEvent.GAME_WON) {
             return "WINNER";
         } else if (event == RallyEvent.UNDO) {
@@ -768,6 +858,9 @@ public class MainActivity extends AppCompatActivity {
         outState.putBoolean(KEY_MUTED, muted);
         outState.putString(KEY_LAST_EVENT_LABEL, lastEventLabel);
         outState.putBoolean(KEY_INITIAL_SPOKEN, initialSpoken);
+        if (!pinVerified) {
+            outState.putString(KEY_PIN_BUFFER, binding.pinLockOverlay.getEnteredPin());
+        }
     }
 
     @Override

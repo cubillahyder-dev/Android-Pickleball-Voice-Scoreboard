@@ -26,4 +26,8 @@
     <string name="cd_serve_first_b">Set Team B to serve first</string>
     <string name="dialog_customize_team">Customize Team</string>
     <string name="dialog_select_first_server">New Game — Who Serves First?</string>
+    <string name="cd_switch_teams">Switch team scores</string>
+    <string name="pin_title">Enter 6-Digit PIN</string>
+    <string name="pin_subtitle">First-time access verification</string>
+    <string name="pin_error">Incorrect PIN. Try again.</string>
 </resources>

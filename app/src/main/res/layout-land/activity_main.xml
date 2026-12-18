@@ -42,10 +42,21 @@
             tools:text="Team A Serving · Server 2" />
 
         <ImageButton
-            android:id="@+id/btnUndo"
+            android:id="@+id/btnSwitchTeams"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
+            android:background="@drawable/bg_top_pill"
+            android:contentDescription="@string/cd_switch_teams"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_swap_scores" />
+
+        <ImageButton
+            android:id="@+id/btnUndo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/bg_top_pill"
             android:contentDescription="@string/cd_undo"
             android:padding="12dp"
@@ -719,5 +730,16 @@
             app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.cubilla.pickleballscoreboard.PinLockView
+        android:id="@+id/pinLockOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:elevation="32dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
