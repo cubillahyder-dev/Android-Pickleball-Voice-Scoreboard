@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PickleballVoiceScoreboard" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/optic_yellow</item>
+        <item name="colorOnPrimary">@color/ink_dark_navy</item>
+        <item name="colorSurface">@color/court_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:windowBackground">@color/court_navy_bg</item>
+        <item name="android:statusBarColor">@color/court_navy_bg</item>
+        <item name="android:navigationBarColor">@color/court_navy_bg</item>
+    </style>
+</resources>

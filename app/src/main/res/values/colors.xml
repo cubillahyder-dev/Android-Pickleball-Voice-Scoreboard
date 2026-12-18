@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="court_navy_bg">#0D2238</color>
+    <color name="court_surface">#13314F</color>
+    <color name="court_pill_bg">#173A5E</color>
+
+    <color name="team_a_active">#0B72E7</color>
+    <color name="team_a_receiving">#0952A8</color>
+    <color name="team_b_active">#F25C3B</color>
+    <color name="team_b_receiving">#B84027</color>
+
+    <color name="optic_yellow">#E6FF2B</color>
+    <color name="optic_yellow_soft">#33E6FF2B</color>
+    <color name="ink_dark_navy">#0D2238</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#C7D8EA</color>
+    <color name="border_subtle">#38FFFFFF</color>
+    <color name="pip_inactive">#44FFFFFF</color>
+    <color name="winner_scrim">#BF081726</color>
+    <color name="winner_card_bg">#132E4B</color>
+    <color name="game_point_coral">#FF5E42</color>
+</resources>

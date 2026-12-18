@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pickleball Voice Scoreboard</string>
+    <string name="default_team_a">Team A</string>
+    <string name="default_team_b">Team B</string>
+    <string name="hint_rally_won">TAP · RALLY WON</string>
+    <string name="hint_tap_speak">Tap to announce</string>
+    <string name="serving_label">SERVING</string>
+    <string name="new_match">New Match</string>
+    <string name="cd_undo">Undo last rally</string>
+    <string name="cd_mute">Toggle voice and sound effects</string>
+    <string name="cd_reset">Reset game</string>
+    <string name="cd_rename_team_a">Rename Team A</string>
+    <string name="cd_rename_team_b">Rename Team B</string>
+    <string name="cd_score_call">Official three-number score call. Tap to repeat aloud.</string>
+    <string name="dialog_reset_title">Start a new game?</string>
+    <string name="dialog_reset_message">Reset current scores back to 0 - 0 - 2 with Team A serving?</string>
+    <string name="dialog_reset_confirm">New Game</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_rename_title">Rename Team</string>
+    <string name="dialog_save">Save</string>
+    <string name="serve_first_action">SERVE 1ST</string>
+    <string name="cd_customize_color_a">Customize Team A color</string>
+    <string name="cd_customize_color_b">Customize Team B color</string>
+    <string name="cd_serve_first_a">Set Team A to serve first</string>
+    <string name="cd_serve_first_b">Set Team B to serve first</string>
+    <string name="dialog_customize_team">Customize Team</string>
+    <string name="dialog_select_first_server">New Game — Who Serves First?</string>
+</resources>
